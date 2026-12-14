@@ -1,0 +1,77 @@
+# One file per regional manager: only that region's rows are embedded,
+# so the file can be emailed without sharing other regions' numbers.
+title: East Region - Manager Dashboard
+subtitle: Branch performance against target. Figures in Rs.
+
+data:
+  file: ../data/sales_monthly.xlsx
+  sheet: Sales
+  date_column: Month
+  date_grain: quarter
+  keep_only:
+    Region: [East]
+
+calculated:
+  Gross Profit: Revenue - Cost
+  Target Gap: Revenue - `Target Revenue`
+
+filters:
+  date_range: true
+  default_periods: 4           # open on the latest 4 quarters
+  dropdowns: [Branch, Channel]
+
+kpis:
+  - label: Revenue
+    value: Revenue
+    agg: sum
+    format: inr_crore
+    target: Target Revenue
+  - label: Revenue minus target
+    value: Target Gap
+    agg: sum
+    format: inr_auto
+  - label: Gross margin
+    value: Gross Profit
+    agg: ratio
+    per: Revenue
+    format: percent
+    compare: previous_year
+  - label: Units sold
+    value: Units
+    agg: sum
+    format: number
+    compare: previous_period
+
+charts:
+  - type: bar
+    title: Revenue against target by branch
+    group_by: Branch
+    value: Revenue
+    agg: ratio
+    per: Target Revenue
+    format: percent
+    sort: value_asc
+  - type: line
+    title: Quarterly revenue by channel
+    value: Revenue
+    color: Channel
+    format: inr_lakh
+  - type: bar
+    title: Target gap by category
+    group_by: Category
+    value: Target Gap
+    format: inr_lakh
+    orientation: h
+    sort: value_asc
+  - type: table
+    title: Branch and category detail
+    group_by: [Branch, Category]
+    sort: value_asc
+    top_n: 15
+    columns:
+      - {label: Target gap, value: Target Gap, agg: sum, format: inr_lakh}
+      - {label: Revenue, value: Revenue, agg: sum, format: inr_lakh}
+      - {label: Achievement, value: Revenue, agg: ratio, per: Target Revenue, format: percent}
+
+output:
+  file: ../output/east_region_dashboard.html

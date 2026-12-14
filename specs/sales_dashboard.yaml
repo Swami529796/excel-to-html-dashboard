@@ -1,0 +1,98 @@
+# Monthly sales dashboard for the leadership team.
+# Paths are relative to this spec file.
+title: Saraswati Consumer Distributors - Sales Dashboard
+subtitle: Monthly secondary sales, all regions. Figures in Rs.
+
+data:
+  file: ../data/sales_monthly.xlsx
+  sheet: Sales
+  date_column: Month
+  date_grain: month            # day, week, month or quarter
+  columns:                     # optional: force a type (date, number or text)
+    Revenue: number
+    Units: number
+    Cost: number
+
+calculated:                    # column arithmetic only: + - * / ( ) and numbers
+  Gross Profit: Revenue - Cost
+  Target Gap: Revenue - `Target Revenue`
+
+filters:
+  date_range: true
+  default_periods: 12          # open on the latest 12 months
+  dropdowns: [Region, Category, Channel]
+
+kpis:
+  - label: Revenue
+    value: Revenue
+    agg: sum
+    format: inr_crore
+    compare: previous_year
+  - label: Gross margin
+    value: Gross Profit
+    agg: ratio
+    per: Revenue
+    format: percent
+    compare: previous_year
+  - label: Target achievement
+    value: Revenue
+    agg: ratio
+    per: Target Revenue
+    format: percent
+    compare: previous_period
+  - label: Units sold
+    value: Units
+    agg: sum
+    format: number
+    compare: previous_year
+  - label: Revenue vs target
+    value: Revenue
+    agg: sum
+    format: inr_crore
+    target: Target Revenue
+
+charts:
+  - type: line
+    title: Revenue and target by month
+    value: Revenue
+    agg: sum
+    format: inr_lakh
+    also: [Target Revenue]     # extra lines on the same axes
+  - type: stacked_bar
+    title: Revenue by channel
+    group_by: Month
+    color: Channel
+    value: Revenue
+    format: inr_lakh
+  - type: bar
+    title: Gross margin by category
+    group_by: Category
+    value: Gross Profit
+    agg: ratio
+    per: Revenue
+    format: percent
+    sort: value_desc
+  - type: donut
+    title: Revenue share by region
+    group_by: Region
+    value: Revenue
+    format: inr_crore
+  - type: scatter
+    title: Branch revenue vs target achievement
+    group_by: Branch
+    x: {value: Revenue, agg: sum, format: inr_crore, label: Revenue}
+    y: {value: Revenue, agg: ratio, per: Target Revenue, format: percent, label: Target achievement}
+  - type: table
+    title: Top 8 branches
+    group_by: [Branch, Region]
+    top_n: 8
+    sort: value_desc
+    columns:
+      - {label: Revenue, value: Revenue, agg: sum, format: inr_lakh}
+      - {label: Target, value: Target Revenue, agg: sum, format: inr_lakh}
+      - {label: Achievement, value: Revenue, agg: ratio, per: Target Revenue, format: percent}
+      - {label: Margin, value: Gross Profit, agg: ratio, per: Revenue, format: percent}
+
+output:
+  file: ../output/sales_dashboard.html
+  max_size_mb: 6

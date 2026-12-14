@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>{{ css }}</style>
+</head>
+<body>
+<header class="top">
+  <h1>{{ title }}</h1>
+  {% if subtitle %}<p class="sub">{{ subtitle }}</p>{% endif %}
+</header>
+
+<main>
+  <section class="filters" aria-label="Filters">
+    {% if date_range %}
+    <label>From<select id="f-start"></select></label>
+    <label>To<select id="f-end"></select></label>
+    {% endif %}
+    {% for name in dropdowns %}
+    <label>{{ name }}<select class="f-dim" data-column="{{ name }}"></select></label>
+    {% endfor %}
+    <button type="button" id="f-reset">Reset</button>
+    <p class="showing" id="showing"></p>
+  </section>
+
+  <section class="kpis" aria-label="Key figures">
+    {% for kpi in kpis %}
+    <div class="kpi" id="kpi-{{ loop.index0 }}">
+      <div class="kpi-label">{{ kpi.label or kpi.value }}</div>
+      <div class="kpi-value">&nbsp;</div>
+      <div class="kpi-change">&nbsp;</div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="charts">
+    {% for chart in charts %}
+    <div class="card{% if chart.type == 'table' %} wide{% endif %}">
+      <h2>{{ chart.title or chart.type }}</h2>
+      <div class="chart" id="chart-{{ loop.index0 }}"></div>
+    </div>
+    {% endfor %}
+  </section>
+</main>
+
+<footer>
+  Built {{ built }} from {{ source }}{% if latest %}; latest period {{ latest }}{% endif %}.
+  This is a single self-contained file: it works offline and needs no server.
+</footer>
+<noscript><p class="noscript">This dashboard needs JavaScript to draw its charts.</p></noscript>
+
+<script>{{ plotly_js }}</script>
+<script type="application/json" id="dash-data">{{ data_json }}</script>
+<script>{{ script }}</script>
+</body>
+</html>

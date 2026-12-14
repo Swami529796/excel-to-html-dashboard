@@ -1,0 +1,8 @@
+pandas>=2.0
+numpy>=1.26
+openpyxl>=3.1
+pyyaml>=6.0
+jinja2>=3.1
+plotly>=5.0       # only its bundled plotly.min.js is used, embedded in the HTML
+matplotlib>=3.8
+pytest>=8.0       # only needed to run the tests
